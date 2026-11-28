@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Design tokens. Tailwind turns each --color-* into utilities like bg-paper or text-pin. */
+:root {
+  --paper: #fdf8f1;
+  --ink: #1f1a17;
+  --muted: #6b625b;
+  --pin: #d6452f;
+  --line: #e8dfd3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14110f;
+    --ink: #f3ede6;
+    --muted: #a99f96;
+    --pin: #f06a52;
+    --line: #2c2622;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-pin: var(--pin);
+  --color-line: var(--line);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
