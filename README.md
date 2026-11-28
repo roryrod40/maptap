@@ -5,9 +5,11 @@ A mobile-first travel journal. Log your trips (dates, cities, countries), answer
 The twist: an **NFC sticker** on a physical world-map pin board opens your MapTap page when someone taps it with their phone.
 
 ## Status
+
 Planning → **M0 Foundations**. Track progress in [Issues](../../issues), [Milestones](../../milestones), and the Project board.
 
 ## Tech stack
+
 - **Next.js + TypeScript** (App Router), **Tailwind CSS**
 - **Postgres** (Neon) + **Prisma**
 - **Auth.js** (Google + email magic link)
@@ -17,6 +19,7 @@ Planning → **M0 Foundations**. Track progress in [Issues](../../issues), [Mile
 - **GitHub Actions** CI + **Vercel** deploys
 
 ## MVP scope
+
 - Private accounts only: you see your own trips and trips you were invited to and accepted
 - Trip CRUD with multiple stops
 - Prompt answers (text **or** photo)
@@ -26,7 +29,25 @@ Planning → **M0 Foundations**. Track progress in [Issues](../../issues), [Mile
 
 See [docs/PLAN.md](docs/PLAN.md) for the full architecture and product plan.
 
+## Getting started
+
+Requires Node 20+.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000 (use DevTools device mode for mobile)
+```
+
+| Script                            | What it does                                               |
+| --------------------------------- | ---------------------------------------------------------- |
+| `npm run lint`                    | ESLint: catches bugs and bad patterns                      |
+| `npm run typecheck`               | Generates route types, then runs TypeScript with no output |
+| `npm run format` / `format:check` | Prettier: formats code (and sorts Tailwind classes)        |
+| `npm test`                        | Unit tests (Vitest, coming in #2)                          |
+| `npm run build`                   | Production build                                           |
+
 ## Workflow
+
 1. Pick an issue from the Project board, then move it to **In Progress**
 2. `git checkout -b <issue-number>-short-description`
 3. Commit, push, and open a PR that says `Closes #<issue-number>`
