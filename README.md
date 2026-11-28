@@ -31,7 +31,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the full architecture and product plan.
 
 ## Getting started
 
-Requires Node 20+.
+Requires Node 22.12+ (see `.nvmrc`).
 
 ```bash
 npm install
@@ -43,7 +43,8 @@ npm run dev        # http://localhost:3000 (use DevTools device mode for mobile)
 | `npm run lint`                    | ESLint: catches bugs and bad patterns                      |
 | `npm run typecheck`               | Generates route types, then runs TypeScript with no output |
 | `npm run format` / `format:check` | Prettier: formats code (and sorts Tailwind classes)        |
-| `npm test`                        | Unit tests (Vitest, coming in #2)                          |
+| `npm test`                        | Unit tests (Vitest), run once                              |
+| `npm run test:watch`              | Unit tests, re-run on every save                           |
 | `npm run build`                   | Production build                                           |
 
 ## Workflow
