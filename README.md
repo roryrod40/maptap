@@ -52,4 +52,5 @@ npm run dev        # http://localhost:3000 (use DevTools device mode for mobile)
 1. Pick an issue from the Project board, then move it to **In Progress**
 2. `git checkout -b <issue-number>-short-description`
 3. Commit, push, and open a PR that says `Closes #<issue-number>`
-4. CI (`.github/workflows/ci.yml`) runs lint → format check → typecheck → tests → build. It must be green before merging to `main`
+4. CI (`.github/workflows/ci.yml`) runs lint → format check → typecheck → tests → build
+5. `main` is protected: merges only via PR, CI must pass, the branch must be up to date with `main`, and all review conversations must be resolved. Merged branches are deleted automatically
