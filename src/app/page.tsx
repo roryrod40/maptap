@@ -17,14 +17,7 @@ const features = [
   {
     icon: "📲",
     title: "Tap the map",
-    body: "Put an NFC sticker on your pin board. One tap opens your trips.",
-  },
-];
-
-// Rough positions on the decorative map below (percent of width/height).
-const pins = [
-  { x: 22, y: 38 },
-  { x: 47, y: 30 },
+    body: "Put an NFC sticker on your pin board. One tap opens your  },
   { x: 53, y: 52 },
   { x: 74, y: 40 },
   { x: 84, y: 70 },
