@@ -34,9 +34,27 @@ See [docs/PLAN.md](docs/PLAN.md) for the full architecture and product plan.
 Requires Node 22.12+ (see `.nvmrc`).
 
 ```bash
-npm install
-npm run dev        # http://localhost:3000 (use DevTools device mode for mobile)
+npm install          # also generates the Prisma client
+npx neon@latest login          # one-time browser sign-in
+npx neon@latest checkout dev   # writes the dev branch's URLs to .env.local
+npm run db:deploy    # create the tables
+npm run db:seed      # demo users and trips
+npm run dev          # http://localhost:3000 (use DevTools device mode for mobile)
 ```
+
+### Database
+
+The app uses a Neon Postgres project with two branches: `production` (the live app) and `dev` (your local work, set up by `neon checkout dev`). For a throwaway experiment, run `npx neon@latest checkout my-idea --create`. New branches auto-expire after 7 days (see `neon.ts`).
+
+| Script                                   | What it does                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| `npm run db:migrate -- --name add_thing` | After editing `prisma/schema.prisma`: create + apply a migration |
+| `npm run db:deploy`                      | Apply committed migrations (what production runs)                |
+| `npm run db:seed`                        | Load demo data (`alex` and `sam`, 3 trips, 1 pending invite)     |
+| `npm run db:studio`                      | Browse the data in a web UI                                      |
+| `npm run db:reset`                       | ⚠️ Wipe the dev database, re-run migrations and seed             |
+
+### Code quality
 
 | Script                            | What it does                                               |
 | --------------------------------- | ---------------------------------------------------------- |
