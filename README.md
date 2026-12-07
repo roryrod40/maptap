@@ -35,13 +35,16 @@ Requires Node 22.12+ (see `.nvmrc`).
 
 ```bash
 npm install          # also generates the Prisma client
-cp .env.example .env # then paste your Neon "dev" branch URLs into .env
+npx neon@latest login          # one-time browser sign-in
+npx neon@latest checkout dev   # writes the dev branch's URLs to .env.local
 npm run db:deploy    # create the tables
 npm run db:seed      # demo users and trips
 npm run dev          # http://localhost:3000 (use DevTools device mode for mobile)
 ```
 
 ### Database
+
+The app uses a Neon Postgres project with two branches: `production` (the live app) and `dev` (your local work, set up by `neon checkout dev`). For a throwaway experiment, run `npx neon@latest checkout my-idea --create`. New branches auto-expire after 7 days (see `neon.ts`).
 
 | Script                                   | What it does                                                     |
 | ---------------------------------------- | ---------------------------------------------------------------- |

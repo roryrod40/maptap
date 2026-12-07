@@ -1,9 +1,11 @@
 // Demo data for local development: `npm run db:seed`
 // Safe to run repeatedly. It deletes and recreates the demo users, and
 // cascading deletes remove their trips, stops, members and answers.
-import "dotenv/config";
+import { config } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+
+config({ path: [".env.local", ".env"], quiet: true });
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
