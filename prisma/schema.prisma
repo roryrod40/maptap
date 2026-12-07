@@ -1,0 +1,188 @@
+// MapTap data model. See docs/PLAN.md → "Data model".
+// After changing this file: `npm run db:migrate -- --name what_changed`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum MemberRole {
+  OWNER // created the trip; can do everything
+  EDITOR // co-traveler who can add stops, answers and photos
+  VIEWER // co-traveler who can only look
+}
+
+enum MemberStatus {
+  INVITED // tagged, hasn't responded yet; trip is NOT visible to them
+  ACCEPTED // trip shows up in their list and on their map
+  DECLINED
+}
+
+enum AnswerType {
+  TEXT
+  PHOTO
+}
+
+enum NfcTarget {
+  PROFILE // tag opens the owner's map
+  TRIP // tag opens one specific trip
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  // email / emailVerified / name / image match what Auth.js expects (#8).
+  email         String    @unique
+  emailVerified DateTime?
+  name          String? // display name
+  username      String?   @unique // chosen during onboarding (#9); used to tag people
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  ownedTrips  Trip[]
+  memberships TripMember[]
+  invitesSent TripMember[]   @relation("InvitedBy")
+  answers     PromptAnswer[]
+  photos      Photo[]
+  nfcTags     NfcTag[]
+}
+
+model Trip {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title     String
+  // @db.Date stores a calendar day with no time or timezone.
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  coverPhotoId String? @unique
+  coverPhoto   Photo?  @relation("TripCover", fields: [coverPhotoId], references: [id], onDelete: SetNull)
+
+  stops   TripStop[]
+  members TripMember[]
+  answers PromptAnswer[]
+  photos  Photo[]        @relation("TripPhotos")
+  nfcTags NfcTag[]
+
+  @@index([ownerId])
+}
+
+// One city/place on a trip. A trip has one or more, in order.
+model TripStop {
+  id          String    @id @default(cuid())
+  tripId      String
+  trip        Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  placeName   String // what the geocoder returned, e.g. "Lisbon, Portugal"
+  city        String?
+  countryCode String    @db.Char(2) // ISO 3166-1 alpha-2, e.g. "PT"
+  latitude    Float
+  longitude   Float
+  arriveDate  DateTime? @db.Date
+  departDate  DateTime? @db.Date
+  position    Int // 0, 1, 2… order within the trip
+
+  photos Photo[]
+
+  @@index([tripId, position])
+}
+
+// Links people to trips. The owner gets a row too (role OWNER, status ACCEPTED),
+// so "trips I can see" is one query: memberships where status = ACCEPTED.
+model TripMember {
+  tripId      String
+  trip        Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        MemberRole
+  status      MemberStatus @default(INVITED)
+  invitedById String?
+  invitedBy   User?        @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+  respondedAt DateTime?
+
+  @@id([tripId, userId]) // a person is on a trip at most once
+  @@index([userId, status])
+}
+
+// The list of questions ("Favorite meal"). Seeded from src/config/prompts.ts (#15).
+model Prompt {
+  id       String  @id @default(cuid())
+  key      String  @unique // stable identifier used in code, e.g. "favorite_meal"
+  label    String
+  emoji    String?
+  position Int
+  active   Boolean @default(true)
+
+  answers PromptAnswer[]
+}
+
+// A person's answer to a prompt on a trip: text OR a photo, never both.
+// The "exactly one" rule is a CHECK constraint added by hand in the init migration,
+// because Prisma's schema language can't express it.
+model PromptAnswer {
+  id        String     @id @default(cuid())
+  tripId    String
+  trip      Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  promptId  String
+  prompt    Prompt     @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  type      AnswerType
+  text      String?
+  photoId   String?    @unique
+  photo     Photo?     @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([tripId, authorId, promptId]) // one answer per person per prompt per trip
+}
+
+model Photo {
+  id         String    @id @default(cuid())
+  tripId     String
+  trip       Trip      @relation("TripPhotos", fields: [tripId], references: [id], onDelete: Cascade)
+  uploaderId String
+  uploader   User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  stopId     String?
+  stop       TripStop? @relation(fields: [stopId], references: [id], onDelete: SetNull)
+  storageKey String    @unique // object key in the R2 bucket (#16)
+  width      Int
+  height     Int
+  caption    String?
+  createdAt  DateTime  @default(now())
+
+  coverFor Trip?         @relation("TripCover")
+  answer   PromptAnswer?
+
+  @@index([tripId])
+}
+
+// A physical NFC sticker. The sticker stores https://<app>/t/<code>.
+// `code` is random so URLs can't be guessed, and a lost tag can be revoked.
+model NfcTag {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  ownerId   String
+  owner     User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  label     String? // e.g. "World map board"
+  target    NfcTarget @default(PROFILE)
+  tripId    String? // set when target = TRIP
+  trip      Trip?     @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  active    Boolean   @default(true)
+  scanCount Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([ownerId])
+}
