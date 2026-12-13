@@ -71,13 +71,13 @@ Hosted on **Vercel** (project `maptapp`), connected to this GitHub repo:
 
 | Environment     | When it deploys               | URL                           | Database (Neon branch)                           |
 | --------------- | ----------------------------- | ----------------------------- | ------------------------------------------------ |
-| **Production**  | Every merge to `main`         | https://maptapp.vercel.app    | `production`                                     |
+| **Production**  | Every merge to `main`         | https://mapptapp.vercel.app   | `production`                                     |
 | **Preview**     | Every push to a PR branch     | Posted as a comment on the PR | `dev`                                            |
 | **Development** | `npm run dev` on your machine | http://localhost:3000         | whatever `.env.local` points at (normally `dev`) |
 
 - `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) are set per environment in Vercel as **Secrets**. Manage them with `npx vercel@latest env ls` / `env add`, or in the Vercel dashboard. Never commit them.
 - Previews share the `dev` database, so they never touch production data.
-- ⚠️ `maptapp.vercel.app` is printed on the NFC stickers. Never rename the Vercel project; if a custom domain is added later, keep this alias working.
+- ⚠️ `mapptapp.vercel.app` is printed on the NFC stickers. Never remove this domain from the Vercel project (Settings → Domains); if a custom domain is added later, keep this alias working.
 - Production migrations are not automated yet (issue #7).
 
 ## Workflow
