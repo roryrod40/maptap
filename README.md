@@ -31,7 +31,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the full architecture and product plan.
 
 ## Getting started
 
-Requires Node 22.12+ (see `.nvmrc`).
+Requires Node 22 (see `.nvmrc`; Vercel and CI build on 22.x too).
 
 ```bash
 npm install          # also generates the Prisma client
@@ -64,6 +64,21 @@ The app uses a Neon Postgres project with two branches: `production` (the live a
 | `npm test`                        | Unit tests (Vitest), run once                              |
 | `npm run test:watch`              | Unit tests, re-run on every save                           |
 | `npm run build`                   | Production build                                           |
+
+## Deployment
+
+Hosted on **Vercel** (project `maptapp`), connected to this GitHub repo:
+
+| Environment     | When it deploys               | URL                           | Database (Neon branch)                           |
+| --------------- | ----------------------------- | ----------------------------- | ------------------------------------------------ |
+| **Production**  | Every merge to `main`         | https://maptapp.vercel.app    | `production`                                     |
+| **Preview**     | Every push to a PR branch     | Posted as a comment on the PR | `dev`                                            |
+| **Development** | `npm run dev` on your machine | http://localhost:3000         | whatever `.env.local` points at (normally `dev`) |
+
+- `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) are set per environment in Vercel as **Secrets**. Manage them with `npx vercel@latest env ls` / `env add`, or in the Vercel dashboard. Never commit them.
+- Previews share the `dev` database, so they never touch production data.
+- ⚠️ `maptapp.vercel.app` is printed on the NFC stickers. Never rename the Vercel project; if a custom domain is added later, keep this alias working.
+- Production migrations are not automated yet (issue #7).
 
 ## Workflow
 
